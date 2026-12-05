@@ -5,5 +5,6 @@
     fastfetch
     lazygit
     tokei
+    sox
   ];
 }

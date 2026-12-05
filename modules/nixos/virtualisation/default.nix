@@ -4,7 +4,14 @@
     ./vm-isolation-scripts.nix
   ];
 
-  virtualisation.libvirtd.enable = true;
+  virtualisation.libvirtd = {
+    enable = true;
+    qemu = {
+      package = pkgs.qemu_kvm;
+      runAsRoot = true;
+      swtpm.enable = true;
+    };
+  };
   systemd.services.libvirt-guests.environment = {
     LANG = "C";
     LC_ALL = "C";
@@ -37,6 +44,7 @@
   };
   environment.systemPackages = with pkgs; [
     podman-compose
+    OVMFFull
   ];
 
   users.users.xiaoli.extraGroups = [

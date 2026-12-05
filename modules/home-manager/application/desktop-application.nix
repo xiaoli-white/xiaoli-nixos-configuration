@@ -8,7 +8,6 @@
     kdePackages.kdenlive
     localsend
     mission-center
-    nautilus
     qdirstat
     scrcpy
     wdisplays
@@ -28,7 +27,6 @@
     gdu
     menulibre
     libva-utils
-    btrfs-assistant
     kdePackages.partitionmanager
     yazi
   ];

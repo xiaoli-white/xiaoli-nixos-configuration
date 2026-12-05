@@ -4,11 +4,6 @@
     inputs.umbriel.homeModules.default
     inputs.noctalia.homeModules.default
   ];
-  # Only vmware vm required
-  home.sessionVariables = {
-    LIBGL_ALWAYS_SOFTWARE = "1";
-    WLR_NO_HARDWARE_CURSORS = "1";
-  };
   programs.umbriel = {
     enable = true;
     settings = {
@@ -16,9 +11,8 @@
         mod_key = "Super";
         show_cheatsheet = false;
         autostart = [
-          "noctalia"
           "xhost +si:localuser:root"
-          # "~/.config/umbriel/scripts/screenshot-sound.sh"
+          "~/.config/scripts/executable_screenshot-sound.sh"
           # "xrdb ~/.Xresources"
         ];
         xwayland = true;
@@ -27,22 +21,22 @@
       };
 
       environment = {
-        QT_QPA_PLATFORMTHEME = "gtk3";
-        QT_QPA_PLATFORMTHEME_QT6 = "gtk3";
+        # 用 qtengine 而不是 gtk3：本机 Qt 插件路径里没有 libqgtk3.so，
+        # gtk3 这个值等于找不到平台主题插件；而且 DMS 只有检测到 qtengine
+        # 才会去写 ~/.config/qtengine/config.json（Qt5/Qt6 共用一个插件）。
+        QT_QPA_PLATFORMTHEME = "qtengine";
         QS_ICON_THEME = "Adwaita";
         LC_CTYPE = "en_US.UTF-8";
         XMODIFIERS = "@im=fcitx";
         LANG = "zh_CN.UTF-8";
       };
 
-      /*
-        drm = {
-          ignored_devices = [
-            "/dev/dri/by-path/pci-0000:01:00.0-card"
-            "/dev/dri/by-path/pci-0000:01:00.0-render"
-          ];
-        };
-      */
+      drm = {
+        ignored_devices = [
+          "/dev/dri/by-path/pci-0000:01:00.0-card"
+          "/dev/dri/by-path/pci-0000:01:00.0-render"
+        ];
+      };
 
       input = {
         keyboard = {
@@ -62,8 +56,8 @@
         };
       };
 
-      /*
-        output."eDP-1" = {
+      output = {
+        "AU Optronics B160QAN02.7  Unknown" = {
           mode = "2560x1600@165";
           position = [
             0
@@ -72,7 +66,7 @@
           scale = 1.5;
           vrr = "fullscreen";
         };
-      */
+      };
 
       workspaces = {
         back_and_forth = false;
@@ -131,17 +125,16 @@
           allow_when_inhibited = true;
           repeat = false;
         };
-
-        "Mod+Alt+L" = "spawn noctalia msg session lock";
-        "Mod+Alt+P" = "spawn noctalia msg session lock-and-suspend";
-        "Mod+Alt+V" = "spawn noctalia msg panel-toggle clipboard";
-        "Mod+Alt+W" = "spawn noctalia msg panel-toggle wallpaper";
-        "Mod+Alt+Space" = "spawn noctalia msg panel-toggle launcher";
-        "Mod+F2" = "spawn noctalia msg settings-toggle";
-        "Mod+Y" = "spawn noctalia msg panel-toggle wallpaper";
-        "Mod+Z" = "spawn noctalia msg panel-toggle launcher";
-        "Mod+Space" = "spawn noctalia msg panel-toggle launcher";
-        "Mod+X" = "spawn noctalia msg panel-toggle session";
+        "Mod+Alt+L" = "spawn dms ipc call lock lock";
+        "Mod+Alt+P" = "spawn dms ipc call lock lock";
+        "Mod+Alt+V" = "spawn dms ipc call clipboard toggle";
+        "Mod+Alt+W" = "spawn dms ipc call dankdash wallpaper";
+        "Mod+Alt+Space" = "spawn dms ipc call spotlight toggle";
+        "Mod+F2" = "spawn dms ipc call settings focusOrToggle";
+        "Mod+Y" = "spawn dms ipc call dankdash wallpaper";
+        "Mod+Z" = "spawn dms ipc call spotlight toggle";
+        "Mod+Space" = "spawn dms ipc call spotlight toggle";
+        "Mod+X" = "spawn dms ipc call processlist focusOrToggle";
 
         "Mod+E" = "spawn env GSK_RENDERER=gl nautilus --new-window";
         "Mod+Alt+E" = "spawn thunar";
@@ -161,43 +154,43 @@
         "Mod+Shift+P" = "spawn umbriel msg dpms-off";
 
         "XF86AudioLowerVolume" = {
-          action = "spawn noctalia msg volume-down 3";
+          action = "spawn dms ipc call audio decrement 3";
           allow_when_locked = true;
         };
         "XF86AudioMicMute" = {
-          action = "spawn noctalia msg mic-mute";
+          action = "spawn dms ipc call mic mute";
           allow_when_locked = true;
         };
         "XF86AudioMute" = {
-          action = "spawn noctalia msg volume-mute";
+          action = "spawn dms ipc call audio mute";
           allow_when_locked = true;
         };
         "XF86AudioNext" = {
-          action = "spawn noctalia msg media next";
+          action = "spawn dms ipc call media next";
           allow_when_locked = true;
         };
         "XF86AudioPause" = {
-          action = "spawn noctalia msg media toggle";
+          action = "spawn dms ipc call media toggle";
           allow_when_locked = true;
         };
         "XF86AudioPlay" = {
-          action = "spawn noctalia msg media toggle";
+          action = "spawn dms ipc call media toggle";
           allow_when_locked = true;
         };
         "XF86AudioPrev" = {
-          action = "spawn noctalia msg media previous";
+          action = "spawn dms ipc call media previous";
           allow_when_locked = true;
         };
         "XF86AudioRaiseVolume" = {
-          action = "spawn noctalia msg volume-up 3";
+          action = "spawn dms ipc call audio increment 3";
           allow_when_locked = true;
         };
         "XF86MonBrightnessDown" = {
-          action = "spawn noctalia msg brightness-down current 5";
+          action = "spawn dms ipc call brightness decrement 5";
           allow_when_locked = true;
         };
         "XF86MonBrightnessUp" = {
-          action = "spawn noctalia msg brightness-up current 5";
+          action = "spawn dms ipc call brightness increment 5";
           allow_when_locked = true;
         };
 
@@ -361,14 +354,6 @@
         "Mod+Alt+X" = "window-toggle-scratchpad";
         "Mod+Alt+Z" = "scratchpad-toggle";
 
-        "Alt+Tab" = {
-          action = "spawn noctalia msg window-switcher hold";
-          repeat = false;
-        };
-        "Mod+Tab" = {
-          action = "spawn noctalia msg window-switcher hold";
-          repeat = false;
-        };
         "Mod+O" = {
           action = "overview-toggle";
           repeat = false;
@@ -378,18 +363,23 @@
           repeat = false;
         };
 
-        "Print" = "spawn noctalia msg screenshot-region && pkill -f -USR1 screenshot-sound.sh";
-        "XF86Launch1" = "spawn noctalia msg screenshot-region && pkill -f -USR1 screenshot-sound.sh";
-        "Mod+Alt+A" = "spawn noctalia msg screenshot-region && pkill -f -USR1 screenshot-sound.sh";
-        "Ctrl+Print" = "spawn noctalia msg screenshot-region && pkill -f -USR1 screenshot-sound.sh";
-        "Alt+XF86Launch1" = "spawn noctalia msg screenshot-region && pkill -f -USR1 screenshot-sound.sh";
-        "Mod+Alt+Ctrl+A" = "spawn noctalia msg screenshot-annotate && pkill -f -USR1 screenshot-sound.sh";
-        "Shift+Print" = "spawn noctalia msg screenshot-fullscreen && pkill -f -USR1 screenshot-sound.sh";
-        "Mod+Alt+Ctrl+Shift+A" =
-          "spawn noctalia msg screenshot-fullscreen && pkill -f -USR1 screenshot-sound.sh";
-        "Ctrl+XF86Launch1" =
-          "spawn noctalia msg screenshot-fullscreen && pkill -f -USR1 screenshot-sound.sh";
-        "Mod+Alt+S" = "spawn wayscrollshot";
+        "Alt+Tab" = {
+          action = "spawn dms ipc call window-switcher hold";
+          repeat = false;
+        };
+        "Mod+Tab" = {
+          action = "spawn dms ipc call window-switcher hold";
+          repeat = false;
+        };
+        "Print" = "spawn dms screenshot && pkill -f -USR1 screenshot-sound.sh";
+        "XF86Launch1" = "spawn dms screenshot && pkill -f -USR1 screenshot-sound.sh";
+        "Mod+Alt+A" = "spawn dms screenshot && pkill -f -USR1 screenshot-sound.sh";
+        "Ctrl+Print" = "spawn dms screenshot && pkill -f -USR1 screenshot-sound.sh";
+        "Alt+XF86Launch1" = "spawn dms screenshot && pkill -f -USR1 screenshot-sound.sh";
+        "Mod+Alt+Ctrl+A" = "spawn dms screenshot annotate && pkill -f -USR1 screenshot-sound.sh";
+        "Shift+Print" = "spawn dms screenshot full && pkill -f -USR1 screenshot-sound.sh";
+        "Mod+Alt+Ctrl+Shift+A" = "spawn dms screenshot full && pkill -f -USR1 screenshot-sound.sh";
+        "Ctrl+XF86Launch1" = "spawn dms screenshot full && pkill -f -USR1 screenshot-sound.sh";
 
         "Mod+P" = {
           action = ''spawn ${pkgs.wl-mirror}/bin/wl-mirror "$(umbriel outputs --json | ${pkgs.jq}/bin/jq -r '.[] | select(.focused) | .name')"'';
@@ -563,7 +553,6 @@
             "^texstudio$"
             "^Vmware$"
             "^Minecraft\\*"
-            "^Btrfs 助手$"
             "^wpsoffice$"
             "^org.gnome.Evolution$"
             "^Audacity$"
@@ -595,7 +584,7 @@
             "^KnowledgeBase$"
             "^trilium$"
             "^com-cburch-logisim-Main$"
-            "^Com.psyche.kelivo$"
+            "^com.psyche.kelivo$"
             "^net.lutris.Lutris$"
             "^com.usebottles.bottles$"
             "^com.alibabainc.dingtalk$"
@@ -654,7 +643,14 @@
   };
 
   programs.noctalia = {
-    enable = true;
+    enable = false;
+    settings = {
+      include = {
+        files = [
+          "~/.config/noctalia/matugen.toml"
+        ];
+      };
+    };
   };
 
   home.packages = with pkgs; [
@@ -663,4 +659,12 @@
     wl-clipboard-x11
     wl-mirror
   ];
+
+  gtk = {
+    enable = true;
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
+  };
 }

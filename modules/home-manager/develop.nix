@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   home.packages = with pkgs; [
     elan
@@ -23,4 +23,16 @@
       prune = true;
     };
   };
+  xdg.configFile."pip/pip.conf".text = ''
+    [global]
+    index-url = https://pypi.tuna.tsinghua.edu.cn/simple
+    extra-index-url = 
+        https://mirrors.aliyun.com/pypi/simple/
+    trusted-host = 
+        pypi.tuna.tsinghua.edu.cn
+        mirrors.aliyun.com
+  '';
+  programs.zsh.initContent = lib.mkAfter ''
+    eval "$(devenv hook zsh)"
+  '';
 }

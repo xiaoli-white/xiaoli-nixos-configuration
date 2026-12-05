@@ -21,6 +21,8 @@
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
+    nix-sweep.url = "github:jzbor/nix-sweep";
+
     wayscrollshot = {
       url = "github:jswysnemc/wayscrollshot";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,6 +39,15 @@
 
     wrappers = {
       url = "github:nix-community/nix-wrapper-modules";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    deepseek-harness.url = "github:moraxyc/deepseek-harness.nix";
+
+    swiftix.url = "github:stillwind-ai/swiftix";
+
+    qtengine = {
+      url = "github:kossLAN/qtengine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -58,6 +69,7 @@
           inputs.nur.overlays.default
           inputs.nix-vscode-extensions.overlays.default
           inputs.nixpkgs-wayland.overlay
+          inputs.deepseek-harness.overlays.default
         ];
         config = {
           allowUnfree = true;

@@ -20,11 +20,14 @@
     # Import your generated (nixos-generate-config) hardware configuration
     ./hardware-configuration.nix
 
-    ../modules/nixos/application/application.nix
+    ../modules/nixos/application
     ../modules/nixos/common.nix
     ../modules/nixos/desktop.nix
     ../modules/nixos/fonts.nix
-    ../modules/nixos/virtualisation/virtualisation.nix
+    ../modules/nixos/hardware
+    ../modules/nixos/virtualisation
+
+    inputs.qtengine.nixosModules.default
   ];
 
   nixpkgs = {
@@ -37,9 +40,14 @@
 
   nix = {
     settings = {
+      auto-optimise-store = true;
       experimental-features = [
         "nix-command"
         "flakes"
+      ];
+      trusted-users = [
+        "root"
+        "xiaoli"
       ];
       flake-registry = "";
       substituters = [
@@ -53,10 +61,6 @@
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
         "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
         "deepseek-harness-nix.cachix.org-1:5NrkwLN9veNMhiINtU5ZeV4isXFhFsOwn6Ms7J1M+TA="
-      ];
-      extra-substituters = [ "https://noctalia.cachix.org" ];
-      extra-trusted-public-keys = [
-        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
     };
   };
@@ -85,11 +89,22 @@
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      qt6Packages.fcitx5-chinese-addons
-      fcitx5-gtk
-    ];
+    fcitx5 = {
+      waylandFrontend = true;
+      addons = with pkgs; [
+        (pkgs.fcitx5-rime.override {
+          rimeDataPkgs = [
+            rime-data
+            rime-ice
+          ];
+        })
+        fcitx5-gtk
+        qt6Packages.fcitx5-qt
+        qt6Packages.fcitx5-configtool
+      ];
+    };
   };
+  services.xserver.desktopManager.runXdgAutostartIfNone = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -127,21 +142,39 @@
     "fuse.sshfs"
   ];
 
-  # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
-    wget
+    kmod
     nettools
-    tree
+    wget
     curl
     unzip
+    fuse
+    fuse3
 
     sof-firmware
     alsa-ucm-conf
     alsa-firmware
 
-    fuse
-    fuse3
+    polkit_gnome
+
+    tldr
+    man
+    man-pages
+    man-pages-posix
+
+    pciutils
+
+    devenv
+
+    inputs.nix-sweep.packages.${pkgs.system}.default
   ];
+  security.pki.installCACerts = true;
+
+  networking.firewall = {
+    enable = false;
+    checkReversePath = "loose";
+  };
+
   programs.git.enable = true;
   programs.zsh.enable = true;
 
@@ -152,26 +185,93 @@
     vimAlias = true;
   };
 
-  virtualisation.vmware.guest.enable = true;
-
   programs.nix-ld = {
     enable = true;
     libraries = with pkgs; [
+      zlib
+      zstd
+      stdenv.cc.cc
+      curl
+      openssl
+      attr
+      libssh
+      bzip2
+      libxml2
+      acl
+      libsodium
+      util-linux
+      xz
+      systemd
 
+      libxcomposite
+      libxtst
+      libxrandr
+
+      libxinerama
+      libxcursor
+      libxrender
+      libxscrnsaver
+      libxi
+      libsm
+      libice
+      nspr
+      nss
+      cups
+      libcap
+      SDL2
+      libusb1
+      dbus-glib
+      ffmpeg
+
+      flac
+      freeglut
+      libjpeg
+      libpng
+      libsamplerate
+      libmikmod
+      libtheora
+      libtiff
+      pixman
+      speex
+      SDL_image
+      SDL2_mixer
+      libcaca
+      libcanberra
+      libgcrypt
+      libvpx
+      librsvg
+      libxft
+      libvdpau
+
+      libpulseaudio
+      krb5
+      libxcb-cursor
+      libxcb-wm
+      libxcb-util
+      libxcb-image
+      libxcb-keysyms
+      libxcb-render-util
+
+      libepoxy
+      librsvg
+      gdk-pixbuf
     ];
   };
 
-  programs.clash-verge = {
+  programs.qtengine = {
     enable = true;
-    serviceMode = true;
-    tunMode = true;
-    autoStart = false;
   };
 
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
     enableZshIntegration = true;
+    silent = true;
+    settings = {
+      global = {
+        warn_timeout = "1200s";
+      };
+    };
   };
 
   services.udisks2.enable = true;
@@ -188,35 +288,35 @@
   };
   security.rtkit.enable = true;
   services.logind.settings.Login.HandlePowerKey = "ignore";
-  /*
-    hardware.bluetooth.enable = true;
-    services.blueman.enable = true;
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
 
-    powerManagement.enable = true;
-    services.asusd.enable = true;
-    hardware.graphics.extraPackages = with pkgs; [
-      intel-media-driver
-      intel-compute-runtime
-      libvdpau-va-gl
-    ];
-    environment.sessionVariables = {
-      LIBVA_DRIVER_NAME = "iHD";
-    };
-    hardware.graphics.enable = true;
-    hardware.nvidia = {
-      modesetting.enable = true;
-      prime = {
-        offload.enable = true;
-        offload.enableOffloadCmd = true;
-        intelBusId = "PCI:0:2:0";
-        nvidiaBusId = "PCI:1:0:0";
+  services.snapper = {
+    configs = {
+      home = {
+        SUBVOLUME = "/home";
+        FSTYPE = "btrfs";
+
+        SYNC_ACL = true;
+
+        TIMELINE_CREATE = true;
+        TIMELINE_CLEANUP = true;
+
+        TIMELINE_MIN_AGE = 1800;
+        TIMELINE_LIMIT_HOURLY = 24;
+        TIMELINE_LIMIT_DAILY = 14;
+        TIMELINE_LIMIT_WEEKLY = 0;
+        TIMELINE_LIMIT_MONTHLY = 10;
+        TIMELINE_LIMIT_YEARLY = 10;
+
+        NUMBER_CLEANUP = true;
+        NUMBER_MIN_AGE = 1800;
+        NUMBER_LIMIT = 50;
+        NUMBER_LIMIT_IMPORTANT = 10;
       };
     };
-    services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
-  */
-  services.snapper = {
-
   };
+
   programs.fuse = {
     userAllowOther = true;
     mountMax = 2000;
@@ -226,6 +326,12 @@
     "fs.inotify.max_user_watches" = 1048576;
     "fs.inotify.max_queued_events" = 32768;
   };
+  boot.kernelParams = [ "nowatchdog" ];
+  security.polkit.enablePkexecWrapper = true;
+
+  services.envfs.enable = true;
+
+  services.printing.enable = true;
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
