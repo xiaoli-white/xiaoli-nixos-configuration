@@ -18,6 +18,14 @@
       saveNoDups = true;
     };
 
+    oh-my-zsh = {
+      enable = true;
+      plugins = [
+        "sudo"
+        "extract"
+      ];
+    };
+
     shellAliases = {
       ll = "ls -l";
       npy3 = "nix shell nixpkgs#python3 --command python3";
@@ -54,6 +62,13 @@
       (lib.mkBefore ''
         fpath+=("${pkgs.zsh-completions}/share/zsh/site-functions")
         bindkey -e
+
+        bindkey "^[[H" beginning-of-line
+        bindkey "^[[F" end-of-line
+        bindkey "^[[1~" beginning-of-line
+        bindkey "^[[4~" end-of-line
+        bindkey "\eOH" beginning-of-line
+        bindkey "\eOF" end-of-line
       '')
 
       (lib.mkAfter ''
@@ -68,6 +83,12 @@
 
         fpath=(~/.config/zsh/functions $fpath)
         autoload -Uz ~/.config/zsh/functions/*(:t)
+
+        if [[ -d ~/.config/zsh/privacy ]]; then
+            for file in $(find ~/.config/zsh/privacy -type f); do
+                source "$file"
+            done
+        fi
       '')
     ];
   };
@@ -83,9 +104,19 @@
   xdg.configFile."zsh/functions/jttmp".text = "cd ~/Temp";
   xdg.configFile."zsh/functions/start-dec-tops-10".text = ''
     local curr=$PWD
+    trap "cd $curr; trap - INT; kill -s INT $$" INT
+    trap "cd $curr" EXIT
+
     cd ~/Simulators/dec-tops-10-simh-quickstart
     ./run.sh || true
-    cd $curr
+  '';
+  xdg.configFile."zsh/functions/start-comfyui".text = ''
+    local curr=$PWD
+    trap "cd $curr; trap - INT; kill -s INT $$" INT
+    trap "cd $curr" EXIT
+
+    cd ~/AI/ComfyUI/
+    python3 main.py --enable-manager --enable-manager-legacy-ui "$@" || true
   '';
   xdg.configFile."scripts/executable_screenshot-sound.sh".text = ''
     #!${pkgs.runtimeShell}

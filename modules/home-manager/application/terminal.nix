@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   programs.kitty = {
     enable = true;
@@ -15,6 +15,15 @@
       font_family = "Monaco";
       font_size = "12.5";
     };
-    extraConfig = "";
+    extraConfig = ''
+      include dank-theme.conf
+      include dank-tabs.conf
+    '';
   };
+  home.packages = with pkgs; [
+    xdg-terminal-exec
+  ];
+  xdg.configFile."xdg-terminal-exec/xdg-terminal-exec.conf".text = ''
+    TERMINAL=kitty --directory
+  '';
 }

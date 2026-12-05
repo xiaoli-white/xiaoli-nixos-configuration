@@ -2,6 +2,7 @@
 # Use this to configure your home environment (it replaces ~/.config/nixpkgs/home.nix)
 {
   inputs,
+  pkgs,
   ...
 }:
 {
@@ -48,13 +49,18 @@
     homeDirectory = "/home/xiaoli";
   };
 
+  home.packages = with pkgs; [
+    gh
+  ];
+
   programs.git = {
     enable = true;
     settings = {
       user.name = "xiaoli";
-      user.email = "your@email.com";
+      user.email = "xiaolitongxue-public@outlook.com";
       core.editor = "nvim";
       init.defaultBranch = "main";
+      credential.helper = "!gh auth git-credential";
     };
   };
 
