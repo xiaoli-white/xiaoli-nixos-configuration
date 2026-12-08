@@ -19,7 +19,6 @@
     };
 
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
     nix-sweep.url = "github:jzbor/nix-sweep";
 
@@ -50,6 +49,8 @@
       url = "github:kossLAN/qtengine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    linuxqq-wayland-fix.url = "github:SHORiN-KiWATA/linuxqq-wayland-fix";
   };
 
   outputs =
@@ -92,7 +93,7 @@
       # Available through 'nixos-rebuild --flake .#your-hostname'
       nixosConfigurations.xiaoli-nixos = nixpkgs.lib.nixosSystem {
         inherit system;
-        specialArgs = { inherit inputs; };
+        specialArgs = { inherit inputs self; };
         modules = [
           { nixpkgs.pkgs = pkgs; }
           ./nixos/configuration.nix
@@ -104,7 +105,7 @@
       homeConfigurations."xiaoli@xiaoli-nixos" = home-manager.lib.homeManagerConfiguration {
         # Home-manager requires 'pkgs' instance
         inherit pkgs;
-        extraSpecialArgs = { inherit inputs; };
+        extraSpecialArgs = { inherit inputs self; };
         modules = [
           ./home-manager/home.nix
         ];

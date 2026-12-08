@@ -2,7 +2,6 @@
 {
   imports = [
     inputs.umbriel.homeModules.default
-    inputs.noctalia.homeModules.default
   ];
   programs.umbriel = {
     enable = true;
@@ -21,9 +20,6 @@
       };
 
       environment = {
-        # 用 qtengine 而不是 gtk3：本机 Qt 插件路径里没有 libqgtk3.so，
-        # gtk3 这个值等于找不到平台主题插件；而且 DMS 只有检测到 qtengine
-        # 才会去写 ~/.config/qtengine/config.json（Qt5/Qt6 共用一个插件）。
         QT_QPA_PLATFORMTHEME = "qtengine";
         QS_ICON_THEME = "Adwaita";
         LC_CTYPE = "en_US.UTF-8";
@@ -540,7 +536,7 @@
             "^wechat$"
             "^QQ$"
             "^clash-verge$"
-            "^rog-control-center$"
+            "^org.opengamingcollective.rog-control-center$"
             "^io.missioncenter.MissionCenter$"
             "^yesplaymusic$"
             "^jetbrains-clion$"
@@ -551,18 +547,16 @@
             "^jetbrains-rider$"
             "^jetbrains-datagrip$"
             "^texstudio$"
-            "^Vmware$"
             "^Minecraft\\*"
             "^wpsoffice$"
             "^org.gnome.Evolution$"
             "^Audacity$"
             "^marktext$"
-            "^Com.follow.clash$"
             "^modrinth-app$"
             "^gimp$"
             "^Feishu$"
             "^tabby$"
-            "^virt-manager$"
+            "virt-manager-wrapped"
             "^org.gnome.baobab$"
             "^com.obsproject.Studio$"
             "^org.shotcut.Shotcut$"
@@ -591,9 +585,10 @@
             "^Emacs$"
             "^Reasonix$"
             "^Chatgpt$"
-            "^com.microsoft.VSCode$"
+            "^code$"
             "^MusicFree$"
             "^VoiceStudio$"
+            "^VirtualBox Manager$"
           ];
           default_maximize = true;
         }
@@ -603,14 +598,6 @@
           default_floating_size_px = {
             width = 800;
             height = 600;
-          };
-        }
-        {
-          match.app_id = "^dev.noctalia.Noctalia$";
-          default_floating = true;
-          default_floating_size_px = {
-            width = 1020;
-            height = 900;
           };
         }
         {
@@ -626,30 +613,6 @@
           default_focused = false;
         }
       ];
-
-      layer_rule = [
-        {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$";
-          blur = true;
-          blur_ignore_alpha = 0.5;
-          blur_popups = true;
-        }
-        {
-          match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$";
-          blur_optimized = false;
-        }
-      ];
-    };
-  };
-
-  programs.noctalia = {
-    enable = false;
-    settings = {
-      include = {
-        files = [
-          "~/.config/noctalia/matugen.toml"
-        ];
-      };
     };
   };
 
