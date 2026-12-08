@@ -1,23 +1,22 @@
-{ inputs, ... }:
+{ inputs, pkgs, ... }:
 {
   imports = [
     inputs.nix-flatpak.homeManagerModules.nix-flatpak
   ];
+  home.packages = with pkgs; [
+    flatpak
+  ];
   services.flatpak = {
     enable = true;
-    uninstallUnmanaged = true;
+    uninstallUnmanaged = false;
     remotes = [
       {
         name = "flathub";
         location = "https://mirror.sjtu.edu.cn/flathub";
       }
     ];
-    packages = [
-      #"io.github.Predidit.Kazumi"
-      #"io.gitlab.theevilskeleton.Upscaler"
-      #"com.github.unrud.VideoDownloader"
-      #"io.github.ilya_zlobintsev.LACT"
-      #"com.github.tchx84.Flatseal"
-    ];
+  };
+  home.sessionVariables = {
+    XDG_DATA_DIRS = "$XDG_DATA_DIRS:/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share";
   };
 }

@@ -6,14 +6,12 @@
     gnome-calculator
     gnome-logs
     kdePackages.kdenlive
-    localsend
     mission-center
     qdirstat
     scrcpy
     wdisplays
     libnotify
     satty
-    bazaar
     brightnessctl
     gnome-calendar
     gnome-music
@@ -29,6 +27,8 @@
     libva-utils
     kdePackages.partitionmanager
     yazi
+    moonlight-qt
+    kdePackages.gwenview
   ];
   programs.mpv = {
     enable = true;
@@ -72,4 +72,6 @@
     enable = true;
     settings.Browser.UpdateBinaryPath = false;
   };
+
+  programs.imv.enable = true;
 }

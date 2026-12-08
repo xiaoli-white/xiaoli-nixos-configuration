@@ -20,10 +20,12 @@
       include dank-tabs.conf
     '';
   };
-  home.packages = with pkgs; [
-    xdg-terminal-exec
-  ];
-  xdg.configFile."xdg-terminal-exec/xdg-terminal-exec.conf".text = ''
-    TERMINAL=kitty --directory
-  '';
+  xdg.terminal-exec = {
+    enable = true;
+    settings = {
+      default = [
+        "kitty.desktop"
+      ];
+    };
+  };
 }

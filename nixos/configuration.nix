@@ -56,11 +56,13 @@
         "https://cache.nixos.org"
         "https://nixpkgs-wayland.cachix.org"
         "https://deepseek-harness-nix.cachix.org"
+        "https://noctalia.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
         "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
         "deepseek-harness-nix.cachix.org-1:5NrkwLN9veNMhiINtU5ZeV4isXFhFsOwn6Ms7J1M+TA="
+        "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
       ];
     };
   };
@@ -145,6 +147,7 @@
   environment.systemPackages = with pkgs; [
     kmod
     nettools
+    file
     wget
     curl
     unzip
@@ -163,12 +166,19 @@
     man-pages-posix
 
     pciutils
+    psmisc
 
     devenv
 
     inputs.nix-sweep.packages.${pkgs.system}.default
   ];
   security.pki.installCACerts = true;
+  environment.sessionVariables = {
+    SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt";
+    SSL_CERT_DIR = "/etc/ssl/certs";
+    REQUESTS_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt";
+    CURL_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt";
+  };
 
   networking.firewall = {
     enable = false;
@@ -255,6 +265,9 @@
       libepoxy
       librsvg
       gdk-pixbuf
+
+      ncurses
+      sqlite
     ];
   };
 
@@ -299,8 +312,8 @@
 
         SYNC_ACL = true;
 
-        TIMELINE_CREATE = true;
-        TIMELINE_CLEANUP = true;
+        TIMELINE_CREATE = false;
+        TIMELINE_CLEANUP = false;
 
         TIMELINE_MIN_AGE = 1800;
         TIMELINE_LIMIT_HOURLY = 24;
@@ -332,6 +345,8 @@
   services.envfs.enable = true;
 
   services.printing.enable = true;
+
+  services.upower.enable = true;
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
