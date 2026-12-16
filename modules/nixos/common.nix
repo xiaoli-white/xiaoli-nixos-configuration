@@ -1,7 +1,11 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
   # Bootloader.
-  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot = {
+    enable = true;
+    consoleMode = "2";
+  };
+  boot.loader.timeout = 5;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Use latest kernel.

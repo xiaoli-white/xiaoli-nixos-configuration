@@ -6,7 +6,7 @@
   ...
 }:
 let
-  clashVergeVersion = "2.5.10";
+  clashVergeVersion = "2.6.0";
 in
 stdenv.mkDerivation rec {
   pname = "clash-verge-rev";
@@ -14,7 +14,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     url = "https://github.com/clash-verge-rev/clash-verge-rev/releases/download/v${version}/Clash.Verge_${version}_amd64.deb";
-    hash = "sha256-rdhWSBG6TSMF2kQyiNI6JsXtGWdLZ2oLtYuZ7E99E88=";
+    hash = "sha256-Cy93q7sf0MS7+QabXKpTfkP8eFERddp/v8bebePUbm0=";
   };
 
   icon = fetchurl {
@@ -79,7 +79,7 @@ stdenv.mkDerivation rec {
   '';
 
   meta = with lib; {
-    description = "Clash GUI based on Tauri (prebuilt 2.5.10 release)";
+    description = "Clash GUI based on Tauri";
     homepage = "https://github.com/clash-verge-rev/clash-verge-rev";
     license = licenses.gpl3Only;
     mainProgram = "clash-verge";
