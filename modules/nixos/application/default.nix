@@ -22,6 +22,10 @@ in
 
     nautilus
   ];
+  programs.obs-studio = {
+    enable = true;
+    enableVirtualCamera = true;
+  };
 
   programs.nautilus-open-any-terminal = {
     enable = true;

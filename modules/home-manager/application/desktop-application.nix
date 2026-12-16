@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
+    baobab
     bottles
     file-roller
     gnome-calculator

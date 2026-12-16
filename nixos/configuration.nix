@@ -170,6 +170,8 @@
 
     devenv
 
+    bubblewrap
+
     inputs.nix-sweep.packages.${pkgs.system}.default
   ];
   security.pki.installCACerts = true;

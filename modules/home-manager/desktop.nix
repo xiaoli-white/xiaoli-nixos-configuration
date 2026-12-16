@@ -589,6 +589,7 @@
             "^MusicFree$"
             "^VoiceStudio$"
             "^VirtualBox Manager$"
+            "^com.dongpl.linglong-store.v2$"
           ];
           default_maximize = true;
         }
