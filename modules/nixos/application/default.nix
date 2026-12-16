@@ -11,6 +11,7 @@ in
 {
   imports = [
     ./appimage.nix
+    ./flclash.nix
     ./im.nix
   ];
   services.linyaps.enable = true;
@@ -68,4 +69,11 @@ in
           ];
         };
       };
+
+  programs.flclash = {
+    enable = true;
+    tunMode = true;
+    serviceMode = true;
+    autoStart = false;
+  };
 }

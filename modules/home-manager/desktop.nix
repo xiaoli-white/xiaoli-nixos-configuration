@@ -536,6 +536,7 @@
             "^wechat$"
             "^QQ$"
             "^clash-verge$"
+            "^com.follow.clash$"
             "^org.opengamingcollective.rog-control-center$"
             "^io.missioncenter.MissionCenter$"
             "^yesplaymusic$"
