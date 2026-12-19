@@ -1,5 +1,5 @@
 {
-  description = "Your new nix config";
+  description = "XiaoLi's NixOS Configuration";
 
   inputs = {
     # Nixpkgs
@@ -19,6 +19,10 @@
     };
 
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    dms = {
+      url = "github:duxlabs-dev/dux-shell/stable";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nix-sweep.url = "github:jzbor/nix-sweep";
 
@@ -51,6 +55,8 @@
     };
 
     linuxqq-wayland-fix.url = "github:SHORiN-KiWATA/linuxqq-wayland-fix";
+
+    app-manager.url = "github:kem-a/AppManager";
   };
 
   outputs =

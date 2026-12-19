@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 {
   programs.appimage = {
     enable = true;
@@ -12,5 +12,6 @@
   };
   environment.systemPackages = with pkgs; [
     gearlever
+    inputs.app-manager.packages.${pkgs.system}.default
   ];
 }

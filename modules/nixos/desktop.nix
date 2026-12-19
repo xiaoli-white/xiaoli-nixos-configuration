@@ -1,10 +1,17 @@
 { inputs, pkgs, ... }:
 {
   imports = [
+    inputs.qtengine.nixosModules.default
     inputs.umbriel.nixosModules.default
+    inputs.dms.nixosModules.dank-material-shell
   ];
   programs.umbriel.enable = true;
+  services.xserver.desktopManager.runXdgAutostartIfNone = true;
   programs.xwayland.enable = true;
+  programs.qtengine.enable = true;
+  environment.systemPackages = with pkgs; [
+    polkit_gnome
+  ];
   services.greetd = {
     enable = true;
     settings = {
@@ -14,7 +21,7 @@
       };
     };
   };
-  programs.dux-shell = {
+  programs.dank-material-shell = {
     enable = true;
     systemd = {
       enable = true;

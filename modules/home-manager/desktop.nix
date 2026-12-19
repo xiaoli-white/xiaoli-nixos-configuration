@@ -1,4 +1,9 @@
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     inputs.umbriel.homeModules.default
@@ -591,6 +596,7 @@
             "^VoiceStudio$"
             "^VirtualBox Manager$"
             "^com.dongpl.linglong-store.v2$"
+            "^pymss-studio$"
           ];
           default_maximize = true;
         }
@@ -618,12 +624,107 @@
     };
   };
 
+  home.pointerCursor = {
+    enable = true;
+    package = pkgs.adwaita-icon-theme;
+    name = "Adwaita";
+    size = 24;
+    gtk.enable = true;
+    x11.enable = true;
+  };
+
+  dconf = {
+    enable = true;
+  };
+
+  qt = {
+    enable = true;
+    platformTheme.name = "qtengine";
+  };
+
   home.packages = with pkgs; [
     inputs.wayscrollshot.packages.${pkgs.system}.default
     wl-clipboard
     wl-clipboard-x11
     wl-mirror
   ];
+
+  programs.kitty.extraConfig = lib.mkAfter ''
+    include dank-theme.conf
+    include dank-tabs.conf
+  '';
+
+  xdg.configFile."scripts/executable_screenshot-sound.sh" = {
+    executable = true;
+    text = ''
+      #!${pkgs.runtimeShell}
+      #
+      # =================Configuration=================
+      SOUND="/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"
+      # This is a "trigger" file, stored in memory (/dev/shm), so read/write is extremely fast
+      TRIGGER_FILE="/dev/shm/niri_screenshot_armed"
+      # Validity period: after pressing the screenshot key, within how many seconds
+      # must an image appear for the sound to play?
+      # (Prevents false sounds when you copy an image later after cancelling a screenshot)
+      TIMEOUT_SEC=15
+      # ===============================================
+
+      if ! command -v pw-play >/dev/null; then
+          ${pkgs.libnotify}/bin/notify-send "Error: pw-play not found"
+          exit 1
+      fi
+
+      arm_trigger() {
+          touch "$TRIGGER_FILE"
+      }
+
+      trap arm_trigger SIGUSR1
+
+      wl-paste --watch ${pkgs.runtimeShell} -c "
+          if wl-paste --list-types 2>/dev/null | grep -q 'image/'; then
+
+              if [ -f \"$TRIGGER_FILE\" ]; then
+
+                  NOW=\$(date +%s)
+                  FILE_TIME=\$(stat -c %Y \"$TRIGGER_FILE\")
+                  DIFF=\$((NOW - FILE_TIME))
+
+                  if [ \$DIFF -lt $TIMEOUT_SEC ]; then
+                      pw-play \"$SOUND\" &
+
+                      rm -f \"$TRIGGER_FILE\"
+                  fi
+              fi
+          fi
+      " &
+      WATCHER_PID=$!
+
+      trap "kill $WATCHER_PID; exit" INT TERM EXIT
+
+      # Write the current PID for debugging (optional)
+      # echo $$ > /tmp/niri-sound.pid
+
+      echo "Screenshot sound service started, waiting for SIGUSR1 signal..."
+
+      while true; do
+          sleep infinity & wait $!
+      done
+    '';
+  };
+
+  xdg.configFile."scripts/satty_from_clipboard.sh" = {
+    executable = true;
+    text = ''
+      #!${pkgs.runtimeShell}
+      file_path=$(wl-paste --type text/uri-list 2>/dev/null | grep '^file://' | sed 's|^file://||' | tr -d '\r\n')
+
+      if [ -n "$file_path" ]; then
+          ${pkgs.satty}/bin/satty -f "$file_path"
+      else
+          wl-paste --type image/png | ${pkgs.satty}/bin/satty -f -
+      fi
+    '';
+  };
 
   gtk = {
     enable = true;

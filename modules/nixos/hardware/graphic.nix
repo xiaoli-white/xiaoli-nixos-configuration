@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   hardware.graphics.extraPackages = with pkgs; [
     intel-media-driver
@@ -27,8 +27,5 @@
   services.xserver.videoDrivers = [
     "modesetting"
     "nvidia"
-  ];
-  programs.nix-ld.libraries = [
-    config.boot.kernelPackages.nvidia_x11
   ];
 }
