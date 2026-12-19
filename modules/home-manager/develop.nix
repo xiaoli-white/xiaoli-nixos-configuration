@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   home.packages = with pkgs; [
     elan
@@ -35,8 +31,5 @@
     trusted-host = 
         pypi.tuna.tsinghua.edu.cn
         mirrors.aliyun.com
-  '';
-  programs.zsh.initContent = lib.mkAfter ''
-    eval "$(devenv hook zsh)"
   '';
 }

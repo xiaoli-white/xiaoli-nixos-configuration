@@ -24,4 +24,12 @@
       noto-fonts-cjk-sans
     ];
   };
+  system.fsPackages = with pkgs; [
+    bindfs
+  ];
+  fileSystems."/usr/share/fonts" = {
+    device = "/run/current-system/sw/share/X11/fonts";
+    fsType = "fuse.bindfs";
+    options = [ "resolve-symlinks" ];
+  };
 }

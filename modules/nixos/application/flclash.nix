@@ -7,12 +7,25 @@
 }:
 let
   cfg = config.programs.flclash;
-  ownerUid =
-    if (config.users.users.${cfg.user}.uid or null) != null then
-      config.users.users.${cfg.user}.uid
+
+  normalUsers = lib.filterAttrs (_: u: u.isNormalUser) config.users.users;
+  detectedUser =
+    let
+      names = lib.sort (a: b: a < b) (builtins.attrNames normalUsers);
+    in
+    if names == [ ] then null else builtins.head names;
+
+  ownerUser = if cfg.user != null then cfg.user else detectedUser;
+  ownerGroup =
+    if cfg.group != null then
+      cfg.group
+    else if ownerUser != null then
+      config.users.users.${ownerUser}.group
     else
-      1000;
-  ownerGid = config.users.groups.${cfg.group}.gid;
+      "users";
+  ownerAccount = if ownerUser != null then config.users.users.${ownerUser} or { } else { };
+  ownerUid = if (ownerAccount.uid or null) != null then ownerAccount.uid else 1000;
+  ownerGid = config.users.groups.${ownerGroup}.gid;
   helperEnabled = cfg.serviceMode || cfg.tunMode;
 in
 {
@@ -46,23 +59,27 @@ in
     autoStart = lib.mkEnableOption "FlClash auto launch";
 
     user = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       description = ''
         User allowed to control the FlClash Helper (and its Core).
+
+        Defaults to the first normal user defined in {option}`users.users`.
       '';
-      default = "xiaoli";
+      default = null;
       example = "alice";
     };
 
     group = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       description = ''
         Group the FlClash Helper service runs as and owns its socket with.
+
+        Defaults to the configured user's primary group.
 
         Note that FlClash only authorizes the configured `user` to control
         the Helper, even if other users can reach the socket.
       '';
-      default = "users";
+      default = null;
       example = "networkmanager";
     };
   };
@@ -113,7 +130,7 @@ in
         ExecStart = "${cfg.package}/opt/FlClash/FlClashHelperService";
         Restart = "on-failure";
         RestartSec = 5;
-        Group = cfg.group;
+        Group = ownerGroup;
         Environment = [
           "FLCLASH_HELPER_OWNER_UID=${toString ownerUid}"
           "FLCLASH_HELPER_OWNER_GID=${toString ownerGid}"

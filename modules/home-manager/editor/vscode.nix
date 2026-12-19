@@ -12,6 +12,7 @@
       vscode-extensions.llvm-vs-code-extensions.lldb-dap
       vscode-marketplace.swiftlang.swift-vscode
       vscode-marketplace.mkhl.direnv
+      vscode-marketplace.datakurre.devenv
     ];
   };
 }
