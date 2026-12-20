@@ -7,5 +7,6 @@
     ./flclash-config.nix
     ./flclash.nix
     ./im.nix
+    ./steam.nix
   ];
 }
