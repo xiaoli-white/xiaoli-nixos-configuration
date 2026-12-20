@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   system.stateVersion = "26.05";
 
@@ -10,4 +10,11 @@
   };
   security.pki.installCACerts = true;
   security.polkit.enablePkexecWrapper = true;
+
+  environment.systemPackages = with pkgs; [
+    bubblewrap
+    file
+    kmod
+    psmisc
+  ];
 }

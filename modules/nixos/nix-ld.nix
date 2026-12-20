@@ -21,11 +21,29 @@
       util-linux
       xz
       systemd
-
       libxcomposite
       libxtst
       libxrandr
-
+      libxext
+      libx11
+      libxfixes
+      libGL
+      libva
+      pipewire
+      libxcb
+      libxdamage
+      libxshmfence
+      libxxf86vm
+      libelf
+      glib
+      networkmanager
+      vulkan-loader
+      libgbm
+      libdrm
+      libxcrypt
+      coreutils
+      pciutils
+      zenity
       libxinerama
       libxcursor
       libxrender
@@ -41,7 +59,20 @@
       libusb1
       dbus-glib
       ffmpeg
-
+      libudev0-shim
+      gtk3
+      icu
+      libnotify
+      gsettings-desktop-schemas
+      libxt
+      libxmu
+      libogg
+      libvorbis
+      SDL
+      SDL2_image
+      glew_1_10
+      libidn
+      tbb
       flac
       freeglut
       libjpeg
@@ -53,6 +84,9 @@
       pixman
       speex
       SDL_image
+      SDL_ttf
+      SDL_mixer
+      SDL2_ttf
       SDL2_mixer
       libcaca
       libcanberra
@@ -61,7 +95,31 @@
       librsvg
       libxft
       libvdpau
-
+      pango
+      cairo
+      atk
+      gdk-pixbuf
+      fontconfig
+      freetype
+      dbus
+      alsa-lib
+      expat
+      libxkbcommon
+      libxcrypt-legacy
+      libGLU
+      fuse
+      e2fsprogs
+      gmp
+      harfbuzz
+      libgpg-error
+      fribidi
+      librsvg
+      (runCommand "librsvg" {} ''
+        mkdir -p $out/lib/gdk-pixbuf-2.0/2.10.0/loaders
+        ln -s "${librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders/libpixbufloader_svg.so" "$out/lib/libpixbufloader-svg.so"
+      '')
+      sane-backends
+      pkcs11helper
       libpulseaudio
       krb5
       libxcb-cursor
@@ -70,14 +128,9 @@
       libxcb-image
       libxcb-keysyms
       libxcb-render-util
-
       libepoxy
-      librsvg
-      gdk-pixbuf
-
       ncurses
       sqlite
-
       config.boot.kernelPackages.nvidia_x11
     ];
   };

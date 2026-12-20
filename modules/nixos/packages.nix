@@ -1,19 +1,14 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
+    cachix
     devenv
-    kmod
-    nettools
-    file
     wget
     curl
     unzip
-    pciutils
-    psmisc
     tldr
     man
     man-pages
     man-pages-posix
-    bubblewrap
   ];
 }

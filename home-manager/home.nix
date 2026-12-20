@@ -12,7 +12,6 @@
     ../modules/home-manager/input-method.nix
     ../modules/home-manager/packages.nix
     ../modules/home-manager/tmux.nix
-    ../modules/home-manager/virtualisation.nix
     ../modules/home-manager/zsh
   ];
 }

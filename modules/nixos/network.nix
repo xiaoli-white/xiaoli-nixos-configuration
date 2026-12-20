@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   networking.networkmanager.enable = true;
   programs.nm-applet.enable = true;
@@ -7,4 +7,7 @@
     enable = false;
     checkReversePath = "loose";
   };
+  environment.systemPackages = with pkgs; [
+    nettools
+  ];
 }
