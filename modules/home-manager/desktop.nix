@@ -89,6 +89,15 @@
         };
       };
 
+      overview = {
+        switcher = {
+          style = "carousel";
+          mru = true;
+          show_all_outputs = true;
+          current_workspace_only = false;
+        };
+      };
+
       appearance = {
         prefer_no_csd = true;
         border_width = 2;
@@ -365,7 +374,11 @@
         };
 
         "Alt+Tab" = {
-          action = "spawn dms ipc call window-switcher hold";
+          action = "window-switcher-hold";
+          repeat = false;
+        };
+        "Alt+Shift+Tab" = {
+          action = "window-switcher-hold reverse";
           repeat = false;
         };
         "Mod+Tab" = {

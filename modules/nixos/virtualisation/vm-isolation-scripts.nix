@@ -163,8 +163,28 @@ in
         printf '%s==> enable vm-isolation%s\n' "$C_BOLD" "$C_RESET"
 
         step "Killing processes holding NVIDIA devices (${cfg.nvidiaDevGlob})"
-        run "fuser -k" fuser -k -9 ${cfg.nvidiaDevGlob} || true
-        ok "kill attempted"
+        NVIDIA_DEVS=()
+        for d in $NVIDIA_DEV_GLOB; do
+          if [ -e "$d" ] && [ ! -d "$d" ]; then
+            NVIDIA_DEVS+=("$d")
+          fi
+        done
+        if [ "''${#NVIDIA_DEVS[@]}" -eq 0 ]; then
+          warn "no devices match $NVIDIA_DEV_GLOB, skipping"
+        elif [ "$DRY_RUN" = "1" ]; then
+          printf "     %s(dry-run)%s fuser -k -9 %s\n" "$C_DIM" "$C_RESET" "''${NVIDIA_DEVS[*]}"
+        else
+          fuser_rc=0
+          fuser -k -9 "''${NVIDIA_DEVS[@]}" 2>/dev/null || fuser_rc=$?
+          if [ "$fuser_rc" -eq 0 ]; then
+            ok "killed processes holding NVIDIA devices"
+          elif [ "$fuser_rc" -eq 1 ]; then
+            ok "no processes holding NVIDIA devices"
+          else
+            fail "fuser failed (rc=$fuser_rc)"
+            exit "$fuser_rc"
+          fi
+        fi
 
         step "Unloading NVIDIA kernel modules (reverse order)"
         for m in $(printf '%s\n' "''${NVIDIA_MODULES[@]}" | tac); do

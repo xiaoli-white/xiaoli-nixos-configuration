@@ -23,11 +23,7 @@
   dbus,
 }:
 let
-  version = "0.9.6";
-  # The Core hash is embedded in FlClashHelperService and manifest.json.
-  # autoPatchelfHook changes the Core binary, so the hash is rewritten in
-  # postFixup to keep the Helper's integrity check working.
-  upstreamCoreHash = "15288884d553803db751a2fbcad40c3c8b815b145f32002c3a4bb86b76a613f6";
+  version = "0.9.7";
 in
 stdenv.mkDerivation rec {
   pname = "flclash";
@@ -35,7 +31,7 @@ stdenv.mkDerivation rec {
 
   src = fetchurl {
     url = "https://github.com/concord-net/FlClash/releases/download/v${version}/FlClash-${version}-linux-amd64.deb";
-    hash = "sha256-5evoepEy8BkieWygw2vryPV6Zp5myFPsLl5Qr6zu0jk=";
+    hash = "sha256-5Kb0Dnf9TYZTyYZ1AS8ikGAuivc73g9uN1DGLedAqZk=";
   };
 
   nativeBuildInputs = [
@@ -79,7 +75,7 @@ stdenv.mkDerivation rec {
     mkdir -p $out/opt $out/bin $out/share/applications $out/share/icons/hicolor/256x256/apps
     cp -a opt/FlClash $out/opt/FlClash
 
-    install -Dm644 usr/share/applications/FlClash.desktop \
+    install -Dm644 usr/share/applications/*.desktop \
       $out/share/applications/flclash.desktop
     install -Dm644 $out/opt/FlClash/data/flutter_assets/assets/images/icon.png \
       $out/share/icons/hicolor/256x256/apps/FlClash.png
@@ -90,6 +86,11 @@ stdenv.mkDerivation rec {
   postFixup = ''
     runHook prePostFixup
 
+    # The Core hash is embedded in FlClashHelperService and manifest.json.
+    # autoPatchelf changes the Core binary, so capture the upstream hash
+    # before patching and rewrite the embedded hash afterwards.
+    upstreamCoreHash=$(sha256sum $out/opt/FlClash/FlClashCore | cut -d' ' -f1)
+
     autoPatchelf $out
 
     makeWrapper $out/opt/FlClash/FlClash $out/bin/FlClash \
@@ -97,15 +98,13 @@ stdenv.mkDerivation rec {
       --prefix LD_LIBRARY_PATH : "$out/opt/FlClash/lib:${lib.makeLibraryPath buildInputs}"
 
     newCoreHash=$(sha256sum $out/opt/FlClash/FlClashCore | cut -d' ' -f1)
-    perl -0777 -pi -e "s/\Q${upstreamCoreHash}\E/$newCoreHash/g" \
-      $out/opt/FlClash/FlClashHelperService
-    perl -0777 -pi -e "s/\Q${upstreamCoreHash}\E/$newCoreHash/g" \
-      $out/opt/FlClash/manifest.json
-
-    grep -aq "$newCoreHash" $out/opt/FlClash/FlClashHelperService \
-      || { echo "failed to write Core hash into FlClashHelperService" >&2; exit 1; }
-    grep -aq "$newCoreHash" $out/opt/FlClash/manifest.json \
-      || { echo "failed to write Core hash into manifest.json" >&2; exit 1; }
+    for file in FlClashHelperService manifest.json; do
+      grep -aq "$upstreamCoreHash" "$out/opt/FlClash/$file" \
+        || { echo "upstream Core hash $upstreamCoreHash not found in $file" >&2; exit 1; }
+      perl -0777 -pi -e "s/\Q$upstreamCoreHash\E/$newCoreHash/g" "$out/opt/FlClash/$file"
+      grep -aq "$newCoreHash" "$out/opt/FlClash/$file" \
+        || { echo "failed to write Core hash into $file" >&2; exit 1; }
+    done
 
     runHook postPostFixup
   '';

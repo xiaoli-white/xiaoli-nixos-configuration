@@ -10,6 +10,7 @@
         "git.confirmSync" = false;
         "chat.disableAIFeatures" = true;
         "workbench.colorTheme" = "One Monokai";
+        "GitCommitPlugin.MaxSubjectCharacters" = 500;
       };
       extensions = with pkgs; [
         vscode-extensions.ms-ceintl.vscode-language-pack-zh-hans

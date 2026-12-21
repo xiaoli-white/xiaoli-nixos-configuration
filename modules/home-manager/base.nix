@@ -15,8 +15,8 @@
   programs.git = {
     enable = true;
     settings = {
-      user.name = "xiaoli";
-      user.email = "xiaolitongxue-public@outlook.com";
+      user.name = "xiaoli-white";
+      user.email = "xiaoli-white-public@outlook.com";
       core.editor = "nvim";
       init.defaultBranch = "main";
       credential.helper = "!gh auth git-credential";
